@@ -1,0 +1,55 @@
+# Biblioteca Personal
+
+Aplicación para catalogar y gestionar una biblioteca particular. Funciona **sin conexión**, guarda todo **en el propio dispositivo** y no necesita servidores ni suscripciones.
+
+- **Móvil y tableta (iPhone, iPad, Android):** aplicación instalable desde el navegador (PWA).
+- **Windows y macOS:** programa instalado con Tauri (Fase 4).
+- **Datos:** SQLite, un formato abierto y documentado. Exportable en cualquier momento.
+
+Diseño técnico completo: documento de la Fase 1 (arquitectura, modelo de datos, navegación).
+
+## Estado
+
+| Fase | Contenido | Estado |
+| --- | --- | --- |
+| 1 | Análisis y arquitectura | Terminada |
+| 2 | Base de datos y catalogación | **En curso (versión 0.2)** |
+| 3 | Préstamos, búsqueda avanzada, estadísticas, importación, copias cifradas, sincronización | Pendiente |
+| 4 | Diseño final e instaladores de escritorio | Pendiente |
+| 5 | Pruebas y entrega | Pendiente |
+
+### Lo que ya funciona (Fase 2)
+
+- Alta de libros por **escáner de código de barras** (cámara), **ISBN escrito**, **búsqueda por título, autor o editorial**, o **a mano** sin ISBN.
+- Consulta de metadatos en **Open Library** y **Google Books**, con las discrepancias entre fuentes a la vista. Nada se rellena por suposición; sin conexión, la ficha se guarda y queda «pendiente de completar».
+- Validación del ISBN (dígito de control) y conversión ISBN-10 ↔ ISBN-13.
+- Distinción **obra / edición / ejemplar**: varios ejemplares por edición, con ubicación, conservación y adquisición.
+- Registro único de **autores y colaboradores** (con función: autor, traductor, prologuista…), **editoriales** y **colecciones**, con unión de duplicados.
+- **Clasificación jerárquica editable** (área › ciencia › materia › tema › subtema) sembrada con 26 grandes áreas y su clase CDU; varias materias por libro.
+- **Ubicaciones jerárquicas** (biblioteca › estantería › módulo › balda › caja).
+- Detección de **ISBN duplicado** y de **posibles duplicados por título y autor**.
+- Portada y contraportada (desde la fuente o con foto), documentos PDF adjuntos, palabras clave, etiquetas.
+- **Historial de modificaciones** de cada ficha.
+- Búsqueda rápida en todos los campos, vista en tabla o en tarjetas, modo claro y oscuro.
+- Copia y restauración de la base de datos en un archivo `.sqlite` (sin imágenes; la copia completa cifrada llega en la Fase 3).
+
+## Desarrollo
+
+```bash
+npm install
+npm run dev      # servidor de desarrollo
+npm test         # pruebas automáticas
+npm run build    # compilación para producción (carpeta dist/)
+```
+
+Estructura:
+
+```
+src/lib/db/        esquema SQLite, apertura, migraciones y almacenamiento en el dispositivo
+src/lib/domain/    reglas puras: ISBN, normalización de textos, clasificación inicial
+src/lib/repo/      operaciones sobre los datos (fichas, registros, archivos)
+src/lib/metadata/  consulta a Open Library y Google Books
+src/components/    pantallas (Svelte)
+tests/             pruebas automáticas (Vitest)
+docs/              documentación
+```

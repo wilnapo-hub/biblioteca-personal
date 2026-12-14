@@ -1,0 +1,40 @@
+{
+  "name": "biblioteca-personal",
+  "version": "1.0.0",
+  "description": "Biblioteca Personal: catalogación y gestión de una biblioteca particular, sin conexión.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "check": "svelte-check --tsconfig ./tsconfig.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wilnapo-hub/biblioteca-personal.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "bugs": {
+    "url": "https://github.com/wilnapo-hub/biblioteca-personal/issues"
+  },
+  "homepage": "https://github.com/wilnapo-hub/biblioteca-personal#readme",
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@types/sql.js": "^1.16.1",
+    "fake-indexeddb": "^6.2.9",
+    "svelte": "^5.61.0",
+    "svelte-check": "^4.8.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.3",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@zxing/browser": "^0.2.1",
+    "sql.js": "^1.17.0"
+  },
+  "type": "module",
+  "private": true
+}
