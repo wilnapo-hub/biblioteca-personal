@@ -99,7 +99,7 @@
 
   <section class="panel">
     <h2>Acerca de</h2>
-    <p class="suave">Biblioteca Personal · versión 0.3.0. Funciona sin conexión; solo consulta Open Library y Google Books
+    <p class="suave">Biblioteca Personal · versión 0.3.1. Funciona sin conexión; solo consulta Open Library y Google Books
       cuando buscas un ISBN, y solo les envía ese número o los términos que escribas.</p>
   </section>
 </div>

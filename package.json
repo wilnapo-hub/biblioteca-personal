@@ -1,6 +1,6 @@
 {
   "name": "biblioteca-personal",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Biblioteca Personal: catalogación y gestión de una biblioteca particular, sin conexión.",
   "scripts": {
     "dev": "vite",
