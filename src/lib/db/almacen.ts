@@ -4,7 +4,7 @@
  *  - "archivos": portadas, contraportadas y documentos (Blob por id).
  */
 const NOMBRE = 'biblioteca-personal';
-const VERSION = 1;
+const VERSION = 2;
 
 function abrir(): Promise<IDBDatabase> {
   return new Promise((ok, mal) => {
@@ -13,6 +13,7 @@ function abrir(): Promise<IDBDatabase> {
       const idb = r.result;
       if (!idb.objectStoreNames.contains('db')) idb.createObjectStore('db');
       if (!idb.objectStoreNames.contains('archivos')) idb.createObjectStore('archivos');
+      if (!idb.objectStoreNames.contains('ajustes')) idb.createObjectStore('ajustes');
     };
     r.onsuccess = () => ok(r.result);
     r.onerror = () => mal(r.error);
@@ -39,6 +40,11 @@ export const escribirDb = (bytes: Uint8Array) => op('db', 'readwrite', (s) => s.
 export const leerArchivo = (id: string) => op<Blob | undefined>('archivos', 'readonly', (s) => s.get(id));
 export const escribirArchivo = (id: string, b: Blob) => op('archivos', 'readwrite', (s) => s.put(b, id));
 export const borrarArchivo = (id: string) => op('archivos', 'readwrite', (s) => s.delete(id));
+
+/** Ajustes de este dispositivo (no se sincronizan): claves de cifrado, estado de la sincronización… */
+export const leerAjuste = <T>(k: string) => op<T | undefined>('ajustes', 'readonly', (s) => s.get(k));
+export const escribirAjuste = (k: string, v: unknown) => op('ajustes', 'readwrite', (s) => s.put(v, k));
+export const borrarAjuste = (k: string) => op('ajustes', 'readwrite', (s) => s.delete(k));
 
 /** Pide al sistema que no libere este almacenamiento. Devuelve si se concedió. */
 export async function pedirPersistencia(): Promise<boolean> {

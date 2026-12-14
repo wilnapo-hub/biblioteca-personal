@@ -1,6 +1,7 @@
 <script lang="ts">
   import { avisar, db, guardarPendiente } from '../lib/app.svelte';
   import { aCsv, decodificar, detectarSeparador, parsearCsv } from '../lib/importar/csv';
+  import Completar from './Completar.svelte';
   import {
     CAMPO, CAMPOS, adivinarMapeo, importar, plantilla, prepararFila, type Informe, type Opciones
   } from '../lib/importar/importacion';
@@ -15,6 +16,7 @@
   let informe = $state<Informe | null>(null);
   let importando = $state(false);
   let copiaHecha = $state(false);
+  let completarDespues = $state(true);
 
   const filas = $derived(texto ? parsearCsv(texto, separador) : []);
   const numColumnas = $derived(Math.max(0, ...filas.slice(0, 50).map((f) => f.length)));
@@ -136,6 +138,9 @@
         <button class="btn" style="flex:0 0 auto" onclick={reiniciar}>Importar otro archivo</button>
       </div>
     </section>
+    {#if informe.edicionesCreadas.length}
+      <Completar ids={informe.edicionesCreadas} auto={completarDespues} />
+    {/if}
   {:else}
     <section class="panel pila">
       <h2>1. Elige el archivo</h2>
@@ -225,6 +230,7 @@
               </select>
             </div>
           </div>
+          <label class="check"><input type="checkbox" bind:checked={completarDespues} /> Al terminar, buscar por ISBN los datos que falten y las portadas (necesita Internet)</label>
           <label class="check"><input type="checkbox" bind:checked={opciones.marcarPendientes} /> Marcar todas las fichas como «pendiente de completar»</label>
         </section>
 

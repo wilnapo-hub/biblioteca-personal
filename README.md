@@ -13,8 +13,8 @@ Diseño técnico completo: documento de la Fase 1 (arquitectura, modelo de datos
 | Fase | Contenido | Estado |
 | --- | --- | --- |
 | 1 | Análisis y arquitectura | Terminada |
-| 2 | Base de datos y catalogación | **En curso (versión 0.2)** |
-| 3 | Préstamos, búsqueda avanzada, estadísticas, importación, copias cifradas, sincronización | Pendiente |
+| 2 | Base de datos y catalogación | Terminada (0.2) |
+| 3 | Préstamos, consulta avanzada, importación CSV, sincronización con Google Drive | **En curso (0.3)** · faltan estadísticas, Excel y PDF |
 | 4 | Diseño final e instaladores de escritorio | Pendiente |
 | 5 | Pruebas y entrega | Pendiente |
 
@@ -33,6 +33,11 @@ Diseño técnico completo: documento de la Fase 1 (arquitectura, modelo de datos
 - Búsqueda rápida en todos los campos, vista en tabla o en tarjetas, modo claro y oscuro.
 - **Importación desde CSV** (Excel, LibreOffice, Google Sheets u otros programas): reconoce las columnas, admite UTF-8 y Windows-1252, separador automático, vista previa, control de duplicados e informe. Plantilla descargable.
 - **Exportación del catálogo a CSV** con las mismas columnas (el archivo puede volver a importarse).
+- **Completar datos automáticamente** por ISBN (también tras importar una lista): solo rellena campos vacíos y descarga portadas; cada dato queda anotado con su fuente.
+- **Consulta avanzada** con filtros combinados (autor, editorial, colección, materia con sus subramas, ubicación, idioma, años, lectura, préstamo, palabras clave) y exportación de resultados.
+- **Préstamos:** registro, devoluciones (en buen estado, dañado, extraviado), un ejemplar prestado no puede volver a prestarse sin devolución, alertas de vencidos, historial por persona y por libro, justificante imprimible.
+- **Mi lectura:** estado, valoración, favorito y reseña personal.
+- **Sincronización con Google Drive** (opcional), cifrada con AES-256 y sin servidor propio: ver docs/GOOGLE-DRIVE.md.
 - Copia y restauración de la base de datos en un archivo `.sqlite` (sin imágenes; la copia completa cifrada llega en la Fase 3).
 
 ## Desarrollo

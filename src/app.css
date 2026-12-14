@@ -88,3 +88,10 @@ label { display: block; font-size: 0.85rem; color: var(--texto-2); margin-bottom
 .portada img { width: 100%; height: 100%; object-fit: cover; }
 label.btn { font-size: 1rem; color: var(--texto); margin: 0; }
 label.btn.primario { color: var(--fondo); }
+@media print {
+  .lateral, .inferior, .cabecera, .no-imprimir, .toast { display: none !important; }
+  .marco { display: block !important; padding: 0 !important; }
+  main { padding: 0 !important; }
+  body { background: #fff; }
+  .hoja { border: 0 !important; padding: 0 !important; }
+}

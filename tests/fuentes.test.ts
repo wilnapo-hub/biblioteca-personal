@@ -47,3 +47,27 @@ describe('fuentes bibliográficas', () => {
     expect(r[0].campos).toMatchObject({ isbn13: '9780306406157', idioma: 'Español' });
   });
 });
+
+import { rellenarHuecos } from '../src/lib/metadata/completar';
+import { fichaVacia } from '../src/lib/repo/fichas';
+describe('completar fichas', () => {
+  it('rellena solo los campos vacíos y anota la fuente', () => {
+    const f = fichaVacia();
+    f.edicion.titulo = 'Mi título';
+    f.edicion.paginas = 300; // ya escrito: no se toca
+    f.editorial = 'Mi editorial';
+    f.edicion.pendiente_completar = 1;
+    const cands = [parsearOpenLibrary(ol, '9780306406157')!, ...parsearGoogle(google, '9780306406157')];
+    const hechos = rellenarHuecos(f, cands);
+    expect(f.edicion.paginas).toBe(300);
+    expect(f.editorial).toBe('Mi editorial');
+    expect(f.edicion.titulo).toBe('Mi título');
+    expect(f.edicion.anio_publicacion).toBe(2004);
+    expect(f.edicion.idioma).toBe('Español');
+    expect(f.fuentes.idioma).toBe('Google Books');
+    expect(f.responsables).toEqual([{ nombre: 'Ana Pérez', funcion: 'autor' }]);
+    expect(f.palabrasClave).toEqual(['Teología']);
+    expect(hechos).toEqual(expect.arrayContaining(['autores', 'año', 'idioma', 'sinopsis']));
+    expect(f.edicion.pendiente_completar).toBe(0);
+  });
+});

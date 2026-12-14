@@ -6,6 +6,8 @@
   import { listaPlanaMaterias, rutaUbicacion } from '../lib/repo/registros';
   import { archivosDe, eliminarArchivo, guardarDocumento, guardarImagen, urlArchivo } from '../lib/repo/archivos';
   import Portada from './Portada.svelte';
+  import { completarUna } from '../lib/metadata/completar';
+  import { ETIQUETA_DISPONIBILIDAD, guardarLectura, leerLectura, listarPrestamos, marcarDisponible, type Lectura } from '../lib/repo/prestamos';
   import EjemplarForm from './EjemplarForm.svelte';
 
   let { edicionId }: { edicionId: string } = $props();
@@ -61,6 +63,26 @@
     if (u) window.open(u, '_blank');
   }
 
+  const prestamosActivos = $derived.by(() => { app.version; return listarPrestamos(db(), { activos: true, edicionId }); });
+  const prestamoDe = (ejId: string) => prestamosActivos.find((p) => p.ejemplar_id === ejId);
+  const fmtF = (d: string | null) => (d ? new Date(d + 'T12:00:00').toLocaleDateString('es-ES') : '');
+
+  let lectura = $state<Lectura | null>(null);
+  $effect(() => { if (ficha?.obraId && !lectura) lectura = leerLectura(db(), ficha.obraId); });
+  function guardarLec() {
+    if (ficha?.obraId && lectura) intentar(() => guardarLectura(db(), ficha!.obraId!, $state.snapshot(lectura) as Lectura), 'Guardado.');
+  }
+
+  let completando = $state(false);
+  async function completar() {
+    completando = true;
+    const r = await completarUna(db(), edicionId);
+    completando = false;
+    if (r.error) avisar('No se pudo completar: ' + r.error, 'error');
+    else if (!r.campos.length && !r.portada) avisar('Las fuentes no tienen datos nuevos para esta ficha.');
+    else avisar('Añadido: ' + [...r.campos, r.portada ? 'portada' : ''].filter(Boolean).join(', ') + '.');
+  }
+
   const dato = (v: unknown) => v !== null && v !== undefined && v !== '';
 </script>
 
@@ -87,6 +109,7 @@
         {#if e.pendiente_completar}<p><span class="chip">Pendiente de completar</span></p>{/if}
         <div class="fila" style="justify-content:flex-start">
           <a class="btn primario" href={'#/editar/' + edicionId} style="flex:0 0 auto">Editar ficha</a>
+          {#if e.isbn13}<button class="btn" style="flex:0 0 auto" disabled={completando} onclick={completar}>{completando ? 'Buscando…' : 'Completar desde catálogos'}</button>{/if}
           <button class="btn peligro" style="flex:0 0 auto" onclick={borrarFicha}>Borrar</button>
         </div>
       </div>
@@ -126,6 +149,32 @@
       {#if dato(v)}<section class="panel"><h2>{t}</h2><p class="texto">{v}</p></section>{/if}
     {/each}
 
+    {#if lectura}
+      <section class="panel pila">
+        <h2>Mi lectura</h2>
+        <div class="fila">
+          <div>
+            <label for="le">Estado</label>
+            <select id="le" bind:value={lectura.estado} onchange={guardarLec}>
+              <option value="pendiente">Pendiente de leer</option><option value="leyendo">Leyendo</option><option value="leido">Leído</option>
+              <option value="consulta">De consulta</option><option value="abandonado">Abandonado</option>
+            </select>
+          </div>
+          <div>
+            <span class="lbl">Valoración</span>
+            <div class="estrellas" role="radiogroup" aria-label="Valoración">
+              {#each [1, 2, 3, 4, 5] as n}
+                <button type="button" role="radio" aria-checked={lectura.valoracion === n} aria-label={n + ' de 5'} class:on={(lectura.valoracion ?? 0) >= n}
+                  onclick={() => { lectura!.valoracion = lectura!.valoracion === n ? null : n; guardarLec(); }}>★</button>
+              {/each}
+            </div>
+          </div>
+          <label class="check"><input type="checkbox" bind:checked={lectura.favorito} onchange={guardarLec} /> Favorito</label>
+        </div>
+        <div><label for="lr">Reseña personal</label><textarea id="lr" bind:value={lectura.resena} onblur={guardarLec}></textarea></div>
+      </section>
+    {/if}
+
     <section class="panel pila">
       <div class="fila" style="align-items:center">
         <h2 style="flex:1 1 auto; margin:0">Ejemplares ({ejemplares.length})</h2>
@@ -138,7 +187,11 @@
         <div class="ejemplar">
           <div>
             <strong>Ejemplar {i + 1}</strong>
-            {#if x.disponibilidad !== 'disponible'}<span class="chip">{x.disponibilidad}</span>{/if}
+            {#if x.disponibilidad !== 'disponible'}<span class="chip" class:vencido={prestamoDe(x.id as string)?.situacion === 'retrasado'}>{ETIQUETA_DISPONIBILIDAD[x.disponibilidad as string]}{prestamoDe(x.id as string)?.situacion === 'retrasado' ? ' · vencido' : ''}</span>{/if}
+            {#if prestamoDe(x.id as string)}
+              {@const pr = prestamoDe(x.id as string)!}
+              <div>Prestado a <a href={'#/prestamos/personas/' + pr.prestatario_id}>{pr.prestatario}</a> desde el {fmtF(pr.fecha_prestamo)}{pr.fecha_prevista ? ', hasta el ' + fmtF(pr.fecha_prevista) : ''}</div>
+            {/if}
             <div>{x.ubicacion_id ? rutaUbicacion(db(), x.ubicacion_id as string) : 'Sin ubicar'}{x.ubicacion_detalle ? ' — ' + x.ubicacion_detalle : ''}</div>
             <div class="suave">
               {[x.conservacion, x.adq_fecha && 'adquirido ' + x.adq_fecha, x.adq_procedencia, x.adq_precio != null && Number(x.adq_precio).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' })].filter(Boolean).join(' · ')}
@@ -146,6 +199,9 @@
             {#if x.notas_privadas}<div class="suave">Nota: {x.notas_privadas}</div>{/if}
           </div>
           <div class="acciones">
+            {#if x.disponibilidad === 'disponible'}<a class="btn peq" href={'#/prestamos/nuevo/' + x.id}>Prestar</a>{/if}
+            {#if x.disponibilidad === 'prestado'}<a class="btn peq" href="#/prestamos/activos">Devolución</a>{/if}
+            {#if x.disponibilidad === 'danado' || x.disponibilidad === 'extraviado'}<button class="btn peq" onclick={() => intentar(() => marcarDisponible(db(), x.id as string), 'Vuelve a estar disponible.')}>Marcar disponible</button>{/if}
             <button class="btn peq" onclick={() => editarEjemplar(x)}>Editar</button>
             <button class="btn peq" onclick={() => quitarEjemplar(x.id as string)}>Dar de baja</button>
           </div>
@@ -197,5 +253,11 @@
   .ejemplar { display: flex; justify-content: space-between; gap: 1rem; padding: 0.75rem 0; border-top: 1px solid var(--borde); flex-wrap: wrap; }
   .acciones { display: flex; gap: 0.4rem; align-items: start; }
   details summary { cursor: pointer; }
+  .chip.vencido { background: var(--peligro); color: #fff; }
+  .lbl { display: block; font-size: 0.85rem; color: var(--texto-2); margin-bottom: 0.2em; }
+  .estrellas button { border: 0; background: none; font-size: 1.6rem; cursor: pointer; color: var(--borde); padding: 0 0.1rem; }
+  .estrellas button.on { color: var(--aviso); }
+  .check { display: flex; gap: 0.45rem; align-items: center; color: var(--texto); margin: 0; }
+  .check input { width: auto; }
   @media (max-width: 760px) { .cab { grid-template-columns: 7rem 1fr; gap: 0.9rem; } .titulos h1 { font-size: 1.35rem; } }
 </style>

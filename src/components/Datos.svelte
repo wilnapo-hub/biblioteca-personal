@@ -2,6 +2,8 @@
   import { app, avisar, db, guardarPendiente, reemplazarDb } from '../lib/app.svelte';
   import { espacio, pedirPersistencia } from '../lib/db/almacen';
   import { contar } from '../lib/repo/registros';
+  import Sincronizacion from './Sincronizacion.svelte';
+  import Completar from './Completar.svelte';
   import { aCsv } from '../lib/importar/csv';
   import { exportarFilas } from '../lib/importar/importacion';
 
@@ -56,10 +58,10 @@
 
   <section class="panel pila">
     <h2>Dónde están tus datos</h2>
-    <p>Toda la biblioteca se guarda solo en este dispositivo. No se envía a ningún servidor.</p>
+    <p>Toda la biblioteca se guarda en este dispositivo y funciona sin conexión. Solo sale de él, cifrada, si activas la sincronización con tu Google Drive.</p>
     <ul>
       <li>{totales.ediciones} títulos, {totales.ejemplares} ejemplares, {totales.personas} personas, {totales.editoriales} editoriales, {totales.colecciones} colecciones.</li>
-      {#if uso}<li>Espacio usado: {mb(uso.usado)}{#if uso.cuota} de {mb(uso.cuota)} disponibles{/if}.</li>{/if}
+      {#if uso}<li>Espacio usado: {mb(uso.usado)}{#if uso.cuota}&nbsp;de {mb(uso.cuota)} disponibles{/if}.</li>{/if}
       <li>
         Almacenamiento protegido frente a limpiezas automáticas:
         {#if app.persistente}<strong>sí</strong>{:else}<strong>no</strong> <button class="btn peq" onclick={persistir}>Solicitarlo</button>{/if}
@@ -67,12 +69,14 @@
     </ul>
   </section>
 
+  <Sincronizacion />
+
   <section class="panel pila">
     <h2>Copia de la base de datos</h2>
     <p>Descarga el catálogo completo en un archivo SQLite, un formato abierto que puede abrir cualquier programa de bases de datos.
       Guárdalo en tu ordenador, en iCloud Drive o en Google Drive.</p>
     <p class="aviso">Esta copia incluye todas las fichas, autores, ejemplares, ubicaciones y clasificación, pero <strong>no las fotos de portada ni los documentos adjuntos</strong>.
-      La copia completa y cifrada, con imágenes, llega en la Fase 3.</p>
+      Las imágenes sí se guardan, cifradas, si activas la sincronización con Google Drive.</p>
     <div class="fila" style="justify-content:flex-start">
       <button class="btn primario" style="flex:0 0 auto" onclick={exportar}>Descargar copia (.sqlite)</button>
       <label class="btn" style="flex:0 0 auto">Restaurar desde un archivo…
@@ -80,6 +84,8 @@
       </label>
     </div>
   </section>
+
+  <Completar />
 
   <section class="panel pila">
     <h2>Importar y exportar en CSV</h2>
@@ -93,7 +99,7 @@
 
   <section class="panel">
     <h2>Acerca de</h2>
-    <p class="suave">Biblioteca Personal · versión 0.2.1 (Fase 2: catalogación e importación CSV). Funciona sin conexión; solo consulta Open Library y Google Books
+    <p class="suave">Biblioteca Personal · versión 0.3.0. Funciona sin conexión; solo consulta Open Library y Google Books
       cuando buscas un ISBN, y solo les envía ese número o los términos que escribas.</p>
   </section>
 </div>

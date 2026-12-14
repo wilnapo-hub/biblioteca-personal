@@ -226,6 +226,8 @@ export type Informe = {
   avisos: { n: number; texto: string }[];
   materiasCreadas: string[];
   ubicacionesCreadas: string[];
+  /** Ediciones creadas en esta importación (para completarlas después). */
+  edicionesCreadas: string[];
 };
 
 function idUbicacion(db: Db, ruta: string[], creadas: string[]): string | null {
@@ -269,7 +271,7 @@ function idMateria(db: Db, texto: string, crear: boolean, creadas: string[]): st
 }
 
 export function importar(db: Db, filas: FilaPreparada[], op: Opciones, alAvanzar?: (hechas: number) => void): Informe {
-  const inf: Informe = { creados: 0, ejemplaresAnadidos: 0, omitidos: [], errores: [], avisos: [], materiasCreadas: [], ubicacionesCreadas: [] };
+  const inf: Informe = { creados: 0, ejemplaresAnadidos: 0, omitidos: [], errores: [], avisos: [], materiasCreadas: [], ubicacionesCreadas: [], edicionesCreadas: [] };
   // Índice de ISBN existentes y de los que se van creando en esta importación
   const isbnAEdicion = new Map(listarEdiciones(db).filter((e) => e.isbn13).map((e) => [e.isbn13!, e.id]));
 
@@ -318,6 +320,7 @@ export function importar(db: Db, filas: FilaPreparada[], op: Opciones, alAvanzar
             [uuid(), t, t, obraId, p.lectura.estado ?? 'pendiente', p.lectura.valoracion, p.lectura.resena]);
         }
         inf.creados++;
+        inf.edicionesCreadas.push(edicionId);
         for (const a of p.avisos) inf.avisos.push({ n: p.n, texto: a });
         db.raw.run('RELEASE fila');
       } catch (e) {

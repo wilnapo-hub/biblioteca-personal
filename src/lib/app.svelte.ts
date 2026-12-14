@@ -2,6 +2,10 @@ import initSqlJs from 'sql.js';
 import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url';
 import { abrirDb, type Db } from './db/db';
 import { escribirDb, leerDb, pedirPersistencia } from './db/almacen';
+import { recogerRetorno } from './sync/drive';
+
+/** Si la app se abre al volver de autorizar en Google, se recoge el permiso antes de leer la ruta. */
+export const retornoGoogle = recogerRetorno();
 
 type Ruta = { vista: string; id: string | null; extra: string | null };
 
@@ -32,6 +36,9 @@ window.addEventListener('hashchange', () => {
   app.ruta = leerRuta();
   window.scrollTo(0, 0);
 });
+
+let sqlPromesa: ReturnType<typeof initSqlJs> | null = null;
+export const obtenerSQL = () => (sqlPromesa ??= initSqlJs({ locateFile: () => wasmUrl }));
 
 let temporizador: ReturnType<typeof setTimeout> | null = null;
 
@@ -66,14 +73,18 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', () => { guardarPendiente(); });
 
+/** Funciones a avisar tras cada cambio en la base (p. ej. la sincronización). */
+export const oyentesCambio = new Set<() => void>();
+
 export async function arrancar() {
   try {
-    const SQL = await initSqlJs({ locateFile: () => wasmUrl });
+    const SQL = await obtenerSQL();
     const bytes = await leerDb();
     const db = abrirDb(SQL, bytes ?? null);
     db.onChange(() => {
       app.version++;
       programarGuardado();
+      for (const f of oyentesCambio) f();
     });
     app.db = db;
     if (!bytes) await guardarAhora(); // primera vez: guarda la base recién creada
@@ -85,11 +96,12 @@ export async function arrancar() {
 
 /** Sustituye la base de datos entera (restauración desde archivo .sqlite). */
 export async function reemplazarDb(bytes: Uint8Array) {
-  const SQL = await initSqlJs({ locateFile: () => wasmUrl });
+  const SQL = await obtenerSQL();
   const nueva = abrirDb(SQL, bytes);
   nueva.onChange(() => {
     app.version++;
     programarGuardado();
+    for (const f of oyentesCambio) f();
   });
   app.db = nueva;
   app.version++;
