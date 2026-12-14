@@ -1,0 +1,31 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Biblioteca Personal",
+  "version": "0.2.0",
+  "identifier": "es.wilnapo.bibliotecapersonal",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "windows": [
+      { "title": "Biblioteca Personal", "width": 1200, "height": 820, "minWidth": 380, "minHeight": 560 }
+    ],
+    "security": { "csp": null }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["msi", "nsis", "dmg", "app"],
+    "category": "Productivity",
+    "shortDescription": "Gestión de una biblioteca particular",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "windows": {
+      "webviewInstallMode": { "type": "embedBootstrapper" },
+      "wix": { "language": "es-ES" },
+      "nsis": { "languages": ["Spanish"], "installMode": "currentUser" }
+    },
+    "macOS": { "minimumSystemVersion": "11.0", "infoPlist": "Info.plist" }
+  }
+}

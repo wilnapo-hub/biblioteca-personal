@@ -3,7 +3,7 @@
 Aplicación para catalogar y gestionar una biblioteca particular. Funciona **sin conexión**, guarda todo **en el propio dispositivo** y no necesita servidores ni suscripciones.
 
 - **Móvil y tableta (iPhone, iPad, Android):** aplicación instalable desde el navegador (PWA).
-- **Windows y macOS:** programa instalado con Tauri (Fase 4).
+- **Windows y macOS:** programa instalado (Tauri). **Android:** APK (Capacitor). Instaladores en Releases; ver docs/INSTALACION.md.
 - **Datos:** SQLite, un formato abierto y documentado. Exportable en cualquier momento.
 
 Diseño técnico completo: documento de la Fase 1 (arquitectura, modelo de datos, navegación).

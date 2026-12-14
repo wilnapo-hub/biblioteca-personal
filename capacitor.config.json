@@ -1,0 +1,6 @@
+{
+  "appId": "es.wilnapo.bibliotecapersonal",
+  "appName": "Biblioteca Personal",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false }
+}

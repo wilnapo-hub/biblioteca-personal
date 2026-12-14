@@ -1,0 +1,91 @@
+# Genera los instaladores (Windows, macOS, Android) y los publica en una «Release» de GitHub.
+# Se ejecuta al crear una etiqueta de versión (v0.2.0, v0.3.0…) o a mano desde la pestaña Actions.
+name: Instaladores
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    outputs:
+      id: ${{ steps.rel.outputs.id }}
+      tag: ${{ steps.ver.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: ver
+        run: echo "tag=v$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+      - id: rel
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: Biblioteca Personal ${{ steps.ver.outputs.tag }}
+          prerelease: true
+          body: |
+            Instaladores de Biblioteca Personal.
+
+            - **Windows 10/11:** `Biblioteca.Personal_…_x64-setup.exe` (recomendado) o el `.msi`.
+            - **macOS:** `Biblioteca.Personal_…_universal.dmg` (Mac con Intel o Apple Silicon).
+            - **Android:** `biblioteca-personal-…-android.apk`.
+            - **iPhone y iPad:** no hay archivo. Se instala desde Safari: https://wilnapo-hub.github.io/biblioteca-personal/ → Compartir → «Añadir a pantalla de inicio».
+
+            Los programas no están firmados con un certificado de pago: Windows y macOS mostrarán un aviso la primera vez (ver docs/INSTALACION.md).
+
+  escritorio:
+    needs: release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            args: ''
+          - os: macos-latest
+            args: '--target universal-apple-darwin'
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.os == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - run: npm test
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          releaseId: ${{ needs.release.outputs.id }}
+          args: ${{ matrix.args }}
+
+  android:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx cap sync android
+      - run: ./gradlew assembleDebug --no-daemon
+        working-directory: android
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk "biblioteca-personal-${{ needs.release.outputs.tag }}-android.apk"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.release.outputs.tag }}
+          files: biblioteca-personal-*-android.apk
