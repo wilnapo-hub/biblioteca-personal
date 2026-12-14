@@ -31,6 +31,8 @@ Diseño técnico completo: documento de la Fase 1 (arquitectura, modelo de datos
 - Portada y contraportada (desde la fuente o con foto), documentos PDF adjuntos, palabras clave, etiquetas.
 - **Historial de modificaciones** de cada ficha.
 - Búsqueda rápida en todos los campos, vista en tabla o en tarjetas, modo claro y oscuro.
+- **Importación desde CSV** (Excel, LibreOffice, Google Sheets u otros programas): reconoce las columnas, admite UTF-8 y Windows-1252, separador automático, vista previa, control de duplicados e informe. Plantilla descargable.
+- **Exportación del catálogo a CSV** con las mismas columnas (el archivo puede volver a importarse).
 - Copia y restauración de la base de datos en un archivo `.sqlite` (sin imágenes; la copia completa cifrada llega en la Fase 3).
 
 ## Desarrollo

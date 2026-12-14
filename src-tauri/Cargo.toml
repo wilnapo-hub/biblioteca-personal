@@ -1,6 +1,6 @@
 [package]
 name = "biblioteca-personal"
-version = "0.2.0"
+version = "0.2.1"
 description = "Biblioteca Personal"
 edition = "2021"
 

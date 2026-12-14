@@ -7,6 +7,7 @@
   import Registros from './components/Registros.svelte';
   import Clasificacion from './components/Clasificacion.svelte';
   import Datos from './components/Datos.svelte';
+  import Importar from './components/Importar.svelte';
 
   const secciones = [
     { vista: 'catalogo', nombre: 'Catálogo', icono: 'M4 4h6v16H4zM14 4h6v16h-6z' },
@@ -18,7 +19,8 @@
 
   let busqueda = $state('');
   const activa = (v: string) =>
-    app.ruta.vista === v || (v === 'catalogo' && (app.ruta.vista === 'ficha' || app.ruta.vista === 'editar'));
+    app.ruta.vista === v || (v === 'catalogo' && (app.ruta.vista === 'ficha' || app.ruta.vista === 'editar')) ||
+    (v === 'datos' && app.ruta.vista === 'importar');
 
   function buscar(e: SubmitEvent) {
     e.preventDefault();
@@ -69,6 +71,8 @@
         <Registros />
       {:else if app.ruta.vista === 'clasificacion'}
         <Clasificacion />
+      {:else if app.ruta.vista === 'importar'}
+        <Importar />
       {:else if app.ruta.vista === 'datos'}
         <Datos />
       {:else}

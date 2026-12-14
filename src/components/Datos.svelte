@@ -2,6 +2,8 @@
   import { app, avisar, db, guardarPendiente, reemplazarDb } from '../lib/app.svelte';
   import { espacio, pedirPersistencia } from '../lib/db/almacen';
   import { contar } from '../lib/repo/registros';
+  import { aCsv } from '../lib/importar/csv';
+  import { exportarFilas } from '../lib/importar/importacion';
 
   const totales = $derived.by(() => { app.version; return contar(db()); });
   let uso = $state<{ usado: number; cuota: number } | null>(null);
@@ -33,6 +35,14 @@
     } catch (e) {
       avisar('No se pudo restaurar: ' + (e as Error).message, 'error');
     }
+  }
+
+  function exportarCsv() {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([aCsv(exportarFilas(db()))], { type: 'text/csv;charset=utf-8' }));
+    a.download = `catalogo-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
 
   async function persistir() {
@@ -71,9 +81,19 @@
     </div>
   </section>
 
+  <section class="panel pila">
+    <h2>Importar y exportar en CSV</h2>
+    <p>Carga un catálogo que ya tengas en una hoja de cálculo o en otro programa, o saca el tuyo para abrirlo en Excel.
+      La exportación usa las mismas columnas que la importación, así que el archivo puede volver a cargarse.</p>
+    <div class="fila" style="justify-content:flex-start">
+      <a class="btn primario" style="flex:0 0 auto" href="#/importar">Importar desde CSV…</a>
+      <button class="btn" style="flex:0 0 auto" onclick={exportarCsv}>Exportar catálogo a CSV</button>
+    </div>
+  </section>
+
   <section class="panel">
     <h2>Acerca de</h2>
-    <p class="suave">Biblioteca Personal · versión 0.2 (Fase 2: catalogación). Funciona sin conexión; solo consulta Open Library y Google Books
+    <p class="suave">Biblioteca Personal · versión 0.2.1 (Fase 2: catalogación e importación CSV). Funciona sin conexión; solo consulta Open Library y Google Books
       cuando buscas un ISBN, y solo les envía ese número o los términos que escribas.</p>
   </section>
 </div>
